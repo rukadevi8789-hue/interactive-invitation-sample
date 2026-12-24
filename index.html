@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d1917">
+  <title>Interactive Invitation — Aarav &amp; Meera</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --outer: #1d1917;
+      --paper: #f7efe6;
+      --emboss: #efe3d5;
+      --ink: #2c2420;
+      --muted: #7a685e;
+      --clay: #c47d5e;
+      --gold-light: #e7b878;
+      --gold: #c68b45;
+      --gold-dark: #9b6528;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      padding: 20px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      background: radial-gradient(circle at top, #2e2622, var(--outer));
+      font-family: Montserrat, sans-serif;
+    }
+    button { font: inherit; }
+    .toolbar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: #e8ddd2;
+      font-size: 11px;
+      letter-spacing: .06em;
+    }
+    .badge, .mini-btn {
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255,255,255,.08);
+    }
+    .toolbar-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      border-color: rgba(231,184,120,.35);
+      color: #f5d7ab;
+      background: rgba(231,184,120,.16);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(231,184,120,.28); }
+    .frame {
+      width: 100%;
+      max-width: 420px;
+      min-height: 740px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      border-radius: 34px;
+      background: var(--paper);
+      box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.5);
+    }
+    .page-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 8px 6px;
+    }
+    .tab {
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--ink);
+      background: #d8c7b6;
+      font-size: 10px;
+      letter-spacing: .08em;
+      cursor: pointer;
+    }
+    .tab.active { color: white; background: var(--clay); font-weight: 600; }
+    .page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 24px 28px;
+      position: relative;
+      text-align: center;
+    }
+    .page.active { display: flex; }
+    .arch {
+      width: 100%;
+      margin-bottom: 18px;
+      padding: 24px 18px 20px;
+      border: 1px solid rgba(196,125,94,.25);
+      border-radius: 170px 170px 24px 24px;
+      background: linear-gradient(180deg, #ead6c3, #f5e8da);
+    }
+    .kicker, .day-label, .subnote, .scratch-instruction, .coin-label,
+    .venue-heading, .qr-caption {
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .kicker { margin-bottom: 8px; font-size: 10px; letter-spacing: .24em; }
+    .names {
+      color: var(--ink);
+      font: 400 36px/1.05 "Cormorant Garamond", serif;
+      letter-spacing: .06em;
+    }
+    .names span {
+      display: block;
+      margin: 2px 0;
+      color: var(--clay);
+      font-size: 22px;
+      font-style: italic;
+    }
+    .day-label { margin-top: 10px; font-size: 11px; letter-spacing: .28em; }
+    .headline {
+      margin-bottom: 6px;
+      font: 600 26px/1.15 "Cormorant Garamond", serif;
+      letter-spacing: .05em;
+    }
+    .subnote { margin-bottom: 18px; font-size: 10px; letter-spacing: .12em; }
+    .reveal-title {
+      margin-bottom: 4px;
+      color: var(--ink);
+      font: italic 28px "Cormorant Garamond", serif;
+    }
+    .scratch-instruction { margin-bottom: 16px; font-size: 9px; letter-spacing: .14em; }
+    .coins {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .coin-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .coin {
+      width: 92px;
+      height: 92px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid #e2be8b;
+      border-radius: 50%;
+      background: #fffaf4;
+      box-shadow: 0 8px 18px rgba(155,101,40,.28);
+    }
+    .coin-value, .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .coin-value {
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font: 600 22px "Cormorant Garamond", serif;
+      user-select: none;
+    }
+    .scratch-canvas { touch-action: none; cursor: pointer; }
+    .coin-label { font-size: 9px; letter-spacing: .2em; }
+    .primary, .secondary {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 24px;
+      color: white;
+      background: var(--clay);
+      box-shadow: 0 8px 20px rgba(196,125,94,.35);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .primary { margin-top: auto; }
+    .panel {
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 20px 18px;
+      border: 1px solid rgba(196,125,94,.25);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,.65), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(196,125,94,.03) 0 2px, transparent 2px 8px),
+        var(--emboss);
+    }
+    .seal {
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      color: #fff6e5;
+      background: radial-gradient(circle at 30% 30%, #d49448, #9e6322);
+      box-shadow: 0 8px 18px rgba(158,99,34,.35), inset 0 2px 5px rgba(255,255,255,.35);
+      font: 600 23px "Cormorant Garamond", serif;
+    }
+    .venue-heading { margin-bottom: 6px; font-size: 10px; letter-spacing: .26em; }
+    .venue-name { margin-bottom: 4px; font: 600 25px/1.15 "Cormorant Garamond", serif; }
+    .venue-address { margin-bottom: 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .qr-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid rgba(44,36,32,.12);
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 6px 16px rgba(44,36,32,.07);
+    }
+    #qrCanvas { width: 148px; height: 148px; }
+    .qr-caption { color: var(--ink); font-size: 10px; font-weight: 600; letter-spacing: .1em; }
+    .qr-sub { max-width: 230px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .map-link { margin-top: 2px; color: var(--clay); font-size: 11px; font-weight: 600; }
+    .footer-actions { display: flex; justify-content: center; margin-top: auto; padding-top: 10px; }
+    .secondary {
+      padding: 9px 18px;
+      border: 1px solid var(--clay);
+      color: var(--clay);
+      background: transparent;
+      box-shadow: none;
+    }
+    @media (max-width: 360px) {
+      .page { padding-right: 16px; padding-left: 16px; }
+      .coin { width: 82px; height: 82px; }
+      .tab { padding-right: 9px; padding-left: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="badge">CLIENT SAMPLE • 2 PAGES</span>
+    <div class="toolbar-actions">
+      <button class="mini-btn" id="revealAll" type="button">Reveal Date</button>
+      <button class="mini-btn" id="reset" type="button">Reset Sample</button>
+    </div>
+  </div>
+  <main class="frame">
+    <nav class="page-tabs" aria-label="Invitation pages">
+      <button class="tab active" data-page="1" type="button">Page 1 • Date</button>
+      <button class="tab" data-page="2" type="button">Page 2 • Location</button>
+    </nav>
+    <section class="page active" id="page-1">
+      <div class="arch">
+        <div class="kicker">Interactive Invitation Sample</div>
+        <div class="names" id="coupleNames"></div>
+        <div class="day-label">CELEBRATION DAY</div>
+      </div>
+      <h1 class="headline" id="headline"></h1>
+      <p class="subnote" id="subnote"></p>
+      <div class="reveal-title">Reveal</div>
+      <p class="scratch-instruction">Scratch all three circles to discover the date</p>
+      <div class="coins">
+        <div class="coin-wrap"><div class="coin"><div class="coin-value" id="month"></div><canvas class="scratch-canvas" aria-label="Scratch to reveal month"></canvas></div><span class="coin-label">Month</span></div>
+        <div class="coin-wrap"><div class="coin"><div class="coin-value" id="day"></div><canvas class="scratch-canvas" aria-label="Scratch to reveal day"></canvas></div><span class="coin-label">Day</span></div>
+        <div class="coin-wrap"><div class="coin"><div class="coin-value" id="year"></div><canvas class="scratch-canvas" aria-label="Scratch to reveal year"></canvas></div><span class="coin-label">Year</span></div>
+      </div>
+      <button class="primary" id="toPage2" type="button">Go to Page 2 • Venue &amp; Scan →</button>
+    </section>
+    <section class="page" id="page-2">
+      <div class="panel">
+        <div class="seal" id="monogram"></div>
+        <div class="venue-heading">Venue &amp; Location</div>
+        <div class="venue-name" id="venueName"></div>
+        <div class="venue-address" id="venueAddress"></div>
+        <div class="qr-box">
+          <canvas id="qrCanvas" width="148" height="148" aria-label="Decorative venue QR-style graphic"></canvas>
+          <div class="qr-caption">VENUE LOCATION</div>
+          <div class="qr-sub">Open the venue location in Google Maps using the link below.</div>
+          <a class="map-link" id="mapsLink" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+        </div>
+      </div>
+      <div class="footer-actions"><button class="secondary" id="toPage1" type="button">← Back to Page 1</button></div>
+    </section>
+  </main>
+  <script>
+    const CONFIG = {
+      coupleLine1: "AARAV",
+      coupleLine2: "MEERA",
+      monogram: "A&M",
+      headline: "THE DAY HAS ARRIVED!",
+      subnote: "WE CAN'T WAIT TO CELEBRATE WITH YOU",
+      month: "OCT",
+      day: "18",
+      year: "2027",
+      venueName: "The Banyan Courtyard",
+      venueAddress: "Pollachi Main Road, Kinathukadavu,\nCoimbatore, Tamil Nadu",
+      googleMapsQuery: "https://www.google.com/maps/search/?api=1&query=Kinathukadavu%2C+Tamil+Nadu"
+    };
+
+    document.getElementById("coupleNames").innerHTML =
+      `${CONFIG.coupleLine1}<span>&amp;</span>${CONFIG.coupleLine2}`;
+    for (const [id, value] of Object.entries({
+      monogram: CONFIG.monogram,
+      headline: CONFIG.headline,
+      subnote: CONFIG.subnote,
+      month: CONFIG.month,
+      day: CONFIG.day,
+      year: CONFIG.year,
+      venueName: CONFIG.venueName
+    })) document.getElementById(id).textContent = value;
+    document.getElementById("venueAddress").textContent = CONFIG.venueAddress;
+    document.getElementById("mapsLink").href = CONFIG.googleMapsQuery;
+
+    function showPage(pageNum) {
+      document.querySelectorAll(".page").forEach((page, index) =>
+        page.classList.toggle("active", index + 1 === pageNum));
+      document.querySelectorAll(".tab").forEach(tab =>
+        tab.classList.toggle("active", Number(tab.dataset.page) === pageNum));
+    }
+    document.querySelectorAll(".tab").forEach(tab =>
+      tab.addEventListener("click", () => showPage(Number(tab.dataset.page))));
+    document.getElementById("toPage2").addEventListener("click", () => showPage(2));
+    document.getElementById("toPage1").addEventListener("click", () => showPage(1));
+
+    const canvases = [...document.querySelectorAll(".scratch-canvas")];
+    const scratched = canvases.map(() => false);
+    function initScratch(canvas, index) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.round(rect.width || 92);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, "#e7b878");
+      gradient.addColorStop(.55, "#c68b45");
+      gradient.addColorStop(1, "#9b6528");
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,244,220,.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2 - 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#fff8eb";
+      ctx.font = "600 9px Montserrat, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("SCRATCH", size / 2, size / 2);
+      scratched[index] = false;
+      let drawing = false;
+      function scratch(event) {
+        if (!drawing) return;
+        const bounds = canvas.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width * canvas.width;
+        const y = (event.clientY - bounds.top) / bounds.height * canvas.height;
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 13 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (scratched[index]) return;
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0, total = 0;
+        for (let i = 3; i < pixels.length; i += 16) {
+          total++;
+          if (pixels[i] < 128) cleared++;
+        }
+        if (cleared / total > .42) {
+          scratched[index] = true;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      canvas.onpointerdown = event => {
+        drawing = true;
+        canvas.setPointerCapture(event.pointerId);
+        scratch(event);
+      };
+      canvas.onpointermove = scratch;
+      canvas.onpointerup = () => { drawing = false; };
+      canvas.onpointercancel = () => { drawing = false; };
+    }
+    function resetCoins() { canvases.forEach(initScratch); }
+    document.getElementById("revealAll").addEventListener("click", () => {
+      canvases.forEach((canvas, index) => {
+        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+        scratched[index] = true;
+      });
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      resetCoins();
+      showPage(1);
+    });
+
+    function drawDecorativeQR(text) {
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const size = 21, module = Math.floor(canvas.width / size);
+      let hash = 2166136261;
+      for (const character of text) {
+        hash ^= character.charCodeAt(0);
+        hash = Math.imul(hash, 16777619);
+      }
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#2c2420";
+      for (let row = 0; row < size; row++) {
+        for (let col = 0; col < size; col++) {
+          const inFinder = (row < 8 && col < 8) ||
+            (row < 8 && col >= size - 8) || (row >= size - 8 && col < 8);
+          const onFinder = inFinder &&
+            (row % (size - 7) === 0 || col % (size - 7) === 0 ||
+             (row % (size - 7) >= 2 && row % (size - 7) <= 4 &&
+              col % (size - 7) >= 2 && col % (size - 7) <= 4));
+          const bit = ((hash >>> ((row * size + col) % 24)) ^ (row * 7 + col * 13)) & 1;
+          if (onFinder || (!inFinder && bit)) ctx.fillRect(col * module, row * module, module, module);
+        }
+      }
+    }
+    resetCoins();
+    drawDecorativeQR(CONFIG.googleMapsQuery);
+  </script>
+</body>
+</html>
